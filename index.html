@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Antreiber-Test – Selbstführung</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sand: #f5ede3;
+    --sand-dark: #e8d8c4;
+    --terra: #b5763a;
+    --terra-dark: #8f5a27;
+    --sage: #7a9e7e;
+    --sage-light: #e8f0e9;
+    --cream: #faf7f2;
+    --text: #2c2118;
+    --text-muted: #8a7868;
+    --text-light: #b5a898;
+    --green: #4a7c59;
+    --green-bg: #eaf3ed;
+    --orange: #c07a2a;
+    --orange-bg: #fdf0dd;
+    --red: #963030;
+    --red-bg: #fceaea;
+    --border: rgba(44,33,24,0.12);
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* Layout */
+  .page {
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 2rem 1rem 4rem;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 560px;
+  }
+
+  /* Screens */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* Header accent */
+  .brand {
+    text-align: center;
+    margin-bottom: 2rem;
+    padding-top: 1rem;
+  }
+  .brand-icon {
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    background: var(--terra);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 0.75rem;
+    font-size: 24px;
+  }
+  .brand-title {
+    font-family: 'Lora', serif;
+    font-size: 13px;
+    font-weight: 400;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  /* Card */
+  .card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 2rem;
+    margin-bottom: 1rem;
+  }
+
+  /* Welcome */
+  .welcome-title {
+    font-family: 'Lora', serif;
+    font-size: 26px;
+    font-weight: 500;
+    margin-bottom: 0.75rem;
+    line-height: 1.3;
+  }
+  .welcome-body {
+    font-size: 15px;
+    color: var(--text-muted);
+    line-height: 1.7;
+    margin-bottom: 1.75rem;
+  }
+
+  /* Resume banner */
+  .resume-banner {
+    background: var(--sand);
+    border: 1px solid var(--sand-dark);
+    border-radius: var(--radius-sm);
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.25rem;
+  }
+  .resume-banner p {
+    font-size: 14px;
+    color: var(--terra-dark);
+    margin-bottom: 0.75rem;
+  }
+  .resume-banner strong { display: block; font-size: 15px; font-weight: 500; margin-bottom: 0.3rem; color: var(--text); }
+  .resume-row { display: flex; gap: 8px; }
+  .resume-row button { flex: 1; }
+
+  /* Buttons */
+  .btn-primary {
+    background: var(--terra);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 0.85rem 1.5rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    width: 100%;
+    transition: background 0.2s;
+  }
+  .btn-primary:hover { background: var(--terra-dark); }
+
+  .btn-outline {
+    background: transparent;
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 0.75rem 1.25rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-outline:hover { background: var(--sand); color: var(--text); border-color: var(--sand-dark); }
+  .btn-outline:disabled { opacity: 0.35; cursor: default; }
+
+  .btn-danger {
+    background: transparent;
+    color: var(--red);
+    border: 1px solid rgba(150,48,48,0.3);
+    border-radius: var(--radius-sm);
+    padding: 0.75rem 1.25rem;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-danger:hover { background: var(--red-bg); }
+
+  /* Progress */
+  .progress-wrap { margin-bottom: 1.25rem; }
+  .progress-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .progress-label { font-size: 13px; color: var(--text-muted); }
+  .progress-pct { font-size: 13px; font-weight: 500; color: var(--terra); }
+  .progress-track { background: var(--sand); border-radius: 999px; height: 5px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--terra); border-radius: 999px; transition: width 0.4s ease; }
+
+  /* Question */
+  .q-meta { font-size: 12px; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.75rem; }
+  .q-text {
+    font-family: 'Lora', serif;
+    font-size: 19px;
+    line-height: 1.55;
+    margin-bottom: 2rem;
+    min-height: 72px;
+  }
+
+  .scale-labels { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-light); margin-bottom: 0.5rem; letter-spacing: 0.03em; }
+  .scale-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 1.75rem; }
+  .scale-btn {
+    aspect-ratio: 1;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--cream);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 18px;
+    font-weight: 400;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.15s;
+    position: relative;
+  }
+  .scale-btn:hover { border-color: var(--terra); color: var(--terra); background: var(--sand); }
+  .scale-btn.selected { background: var(--terra); border-color: var(--terra); color: #fff; font-weight: 500; }
+
+  .nav-row { display: flex; gap: 10px; }
+  .nav-row .btn-outline { width: auto; min-width: 90px; }
+  .nav-row .btn-primary { flex: 1; }
+
+  /* Results */
+  .results-intro { margin-bottom: 1.5rem; text-align: center; }
+  .results-intro h2 { font-family: 'Lora', serif; font-size: 24px; font-weight: 500; margin-bottom: 0.4rem; }
+  .results-intro p { font-size: 14px; color: var(--text-muted); }
+
+  .antreiber-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    margin-bottom: 0.75rem;
+    overflow: hidden;
+  }
+
+  .a-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 0.75rem; }
+  .a-name { font-size: 15px; font-weight: 500; margin-bottom: 4px; }
+  .a-badge { font-size: 11px; font-weight: 500; padding: 3px 10px; border-radius: 999px; display: inline-block; }
+  .badge-green { background: var(--green-bg); color: var(--green); }
+  .badge-orange { background: var(--orange-bg); color: var(--orange); }
+  .badge-red { background: var(--red-bg); color: var(--red); }
+  .a-score { font-family: 'Lora', serif; font-size: 28px; font-weight: 500; line-height: 1; margin-left: 1rem; flex-shrink: 0; }
+  .score-green { color: var(--green); }
+  .score-orange { color: var(--orange); }
+  .score-red { color: var(--red); }
+
+  .bar-track { background: var(--cream); border-radius: 999px; height: 6px; margin-bottom: 0.75rem; }
+  .bar-fill { height: 100%; border-radius: 999px; transition: width 0.8s ease; }
+  .bar-green { background: var(--green); }
+  .bar-orange { background: var(--orange); }
+  .bar-red { background: var(--red); }
+
+  .explain-btn {
+    background: none; border: none; padding: 0;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px; color: var(--terra);
+    cursor: pointer;
+    display: flex; align-items: center; gap: 5px;
+  }
+  .explain-btn:hover { text-decoration: underline; }
+  .chevron-icon { display: inline-block; transition: transform 0.2s; font-style: normal; font-size: 12px; }
+  .chevron-icon.open { transform: rotate(180deg); }
+
+  .explain-body {
+    display: none;
+    margin-top: 0.85rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--border);
+    font-size: 14px;
+    color: var(--text-muted);
+    line-height: 1.7;
+  }
+  .explain-body.open { display: block; }
+
+  /* Scale dropdown */
+  .dropdown-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 0.75rem;
+    overflow: hidden;
+  }
+  .dropdown-header {
+    padding: 1rem 1.25rem;
+    display: flex; align-items: center; justify-content: space-between;
+    cursor: pointer;
+    font-size: 14px; font-weight: 500;
+    user-select: none;
+  }
+  .dropdown-header:hover { background: var(--cream); }
+  .dropdown-body { display: none; padding: 0 1.25rem 1rem; }
+  .dropdown-body.open { display: block; }
+  .scale-row-item { display: flex; align-items: flex-start; gap: 10px; font-size: 13px; color: var(--text-muted); margin-bottom: 0.6rem; line-height: 1.5; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; margin-top: 4px; }
+  .dot-green { background: var(--green); }
+  .dot-orange { background: var(--orange); }
+  .dot-red { background: var(--red); }
+
+  .actions-row { display: flex; gap: 10px; margin-top: 0.5rem; }
+  .actions-row button { flex: 1; }
+
+  /* Notification */
+  .toast {
+    position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%);
+    background: var(--text); color: #fff;
+    padding: 0.65rem 1.25rem;
+    border-radius: 999px;
+    font-size: 13px;
+    opacity: 0; transition: opacity 0.3s;
+    pointer-events: none; z-index: 999;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; }
+
+  /* Responsive tweaks */
+  @media (max-width: 480px) {
+    .card { padding: 1.5rem 1.25rem; }
+    .q-text { font-size: 17px; }
+    .a-score { font-size: 24px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+  <div class="container">
+
+    <div class="brand">
+      <div class="brand-icon">🧭</div>
+      <div class="brand-title">Selbstführung</div>
+    </div>
+
+    <!-- Welcome Screen -->
+    <div id="screen-welcome" class="screen active">
+      <div class="card">
+        <h1 class="welcome-title">Antreiber-Test</h1>
+        <p class="welcome-body">
+          Dieser Test hilft dir, deine persönlichen Antreiber zu entdecken — innere Überzeugungen aus der Transaktionsanalyse, die dein Verhalten und deine Energie beeinflussen.<br><br>
+          Beantworte alle 50 Aussagen spontan und ehrlich auf einer Skala von <strong>1</strong> (trifft nicht zu) bis <strong>5</strong> (trifft voll zu).
+        </p>
+        <div id="resume-area"></div>
+        <button class="btn-primary" id="start-btn" onclick="startFresh()">Test starten</button>
+      </div>
+    </div>
+
+    <!-- Question Screen -->
+    <div id="screen-question" class="screen">
+      <div class="progress-wrap">
+        <div class="progress-top">
+          <span class="progress-label" id="progress-label">Frage 1 von 50</span>
+          <span class="progress-pct" id="progress-pct">0%</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+      </div>
+
+      <div class="card">
+        <div class="q-meta" id="q-meta">Aussage 1</div>
+        <div class="q-text" id="q-text"></div>
+        <div class="scale-labels">
+          <span>trifft nicht zu</span>
+          <span>trifft voll zu</span>
+        </div>
+        <div class="scale-grid" id="scale-grid"></div>
+        <div class="nav-row">
+          <button class="btn-outline" id="back-btn" onclick="goBack()">← Zurück</button>
+          <button class="btn-primary" id="next-btn" onclick="goNext()">Weiter</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Results Screen -->
+    <div id="screen-results" class="screen">
+      <div class="results-intro">
+        <h2>Deine Auswertung</h2>
+        <p>Klicke auf einen Antreiber, um die Erklärung zu lesen</p>
+      </div>
+
+      <div id="results-cards"></div>
+
+      <div class="dropdown-card">
+        <div class="dropdown-header" onclick="toggleDropdown()">
+          <span>Bewertungsskala</span>
+          <i class="chevron-icon" id="scale-chevron">▾</i>
+        </div>
+        <div class="dropdown-body" id="scale-body">
+          <div class="scale-row-item">
+            <div class="dot dot-green"></div>
+            <div><strong>Unter 30 Punkte — förderlich:</strong> Der Antreiber wirkt als Ressource und stärkt dich, ohne zu belasten.</div>
+          </div>
+          <div class="scale-row-item">
+            <div class="dot dot-orange"></div>
+            <div><strong>30–39 Punkte — Leistungsbeeinträchtigung möglich:</strong> Achte auf Zeichen von Überbelastung und unnötigem Druck.</div>
+          </div>
+          <div class="scale-row-item">
+            <div class="dot dot-red"></div>
+            <div><strong>Ab 40 Punkte — möglicherweise gesundheitsgefährdend:</strong> Vertiefende Reflexion und ggf. Coaching empfohlen.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="actions-row">
+        <button class="btn-danger" onclick="confirmReset()">Neu starten</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const QUESTIONS = [
+  'Wenn ich eine Arbeit mache, dann mache ich sie gründlich.',
+  'Ich fühle mich verantwortlich, dass diejenigen, die mit mir zu tun haben, sich wohlfühlen.',
+  'Ich bin ständig auf Trab.',
+  'Wenn ich raste, roste ich.',
+  'Anderen gegenüber zeige ich meine Schwächen nicht gerne.',
+  'Häufig gebrauche ich den Satz: „Es ist schwierig, etwas so genau zu sagen“.',
+  'Ich sage oft mehr, als eigentlich nötig wäre.',
+  'Ich habe Mühe, Leute zu akzeptieren, die nicht genau sind.',
+  'Es fällt mir schwer, Gefühle zu zeigen.',
+  '„Nur nicht lockerlassen“, ist meine Devise.',
+  'Wenn ich eine Meinung äußere, begründe ich sie.',
+  'Wenn ich einen Wunsch habe, erfülle ich ihn mir schnell.',
+  'Ich liefere einen Bericht erst ab, wenn ich ihn mehrere Male überarbeitet habe.',
+  'Leute, die „herumtrödeln“, regen mich auf.',
+  'Es ist für mich wichtig, von anderen akzeptiert zu werden.',
+  'Ich habe eher eine harte Schale, aber einen weichen Kern.',
+  'Ich versuche oft herauszufinden, was andere von mir erwarten, um mich danach zu richten.',
+  'Leute, die unbekümmert in den Tag hineinleben, kann ich nur schwer verstehen.',
+  'Bei Diskussionen unterbreche ich die anderen oft.',
+  'Ich löse meine Probleme selbst.',
+  'Aufgaben erledige ich möglichst rasch.',
+  'Im Umgang mit anderen bin ich auf Distanz bedacht.',
+  'Ich sollte viele Aufgaben noch besser erledigen.',
+  'Ich kümmere mich persönlich auch um nebensächliche Dinge.',
+  'Erfolge fallen nicht vom Himmel, ich muss sie hart erarbeiten.',
+  'Für dumme Fehler habe ich wenig Verständnis.',
+  'Ich schätze es, wenn andere meine Fragen rasch und bündig beantworten.',
+  'Es ist mir wichtig, von anderen zu erfahren, ob ich meine Sache gut gemacht habe.',
+  'Wenn ich eine Aufgabe einmal begonnen habe, führe ich sie auch zu Ende.',
+  'Ich stelle meine Wünsche und Bedürfnisse zugunsten der Bedürfnisse anderer Personen zurück.',
+  'Ich bin anderen gegenüber oft hart, um von ihnen nicht verletzt zu werden.',
+  'Ich trommle oft ungeduldig mit den Fingern auf den Tisch (ich bin ungeduldig).',
+  'Beim Erklären von Sachverhalten verwende ich gerne die klare Aufzählung: Erstens..., zweitens..., drittens.',
+  'Ich glaube, dass die meisten Dinge nicht so einfach sind, wie viele meinen.',
+  'Es ist mir unangenehm, andere Leute zu kritisieren.',
+  'Bei Diskussionen nicke ich häufig mit dem Kopf.',
+  'Ich strenge mich an, um meine Ziele zu erreichen.',
+  'Mein Gesichtsausdruck ist eher ernst.',
+  'Ich bin nervös.',
+  'So schnell kann mich nichts erschüttern.',
+  'Meine Probleme gehen die anderen nichts an.',
+  'Ich sage oft: „Tempo, Tempo, das muss rascher gehen!“',
+  'Ich sage oft: „genau“, „exakt“, „logisch“, „klar“ u. ä.',
+  'Ich sage oft: „Das verstehe ich nicht...“',
+  'Ich sage gerne: „Könnten Sie es nicht einmal versuchen?“ und sage nicht gerne: „Versuchen Sie es einmal.“',
+  'Ich bin diplomatisch.',
+  'Ich versuche, die an mich gestellten Erwartungen zu übertreffen.',
+  'Ich mache manchmal zwei Tätigkeiten gleichzeitig.',
+  '„Die Zähne zusammenbeißen“ heißt meine Devise.',
+  'Trotz enormer Anstrengungen will mir vieles einfach nicht gelingen.'
+];
+
+const ANTREIBER = [
+  {
+    name: "Sei perfekt",
+    fragen: [1,8,11,13,23,24,33,38,43,47],
+    erklaerung: "Hoher Qualitätsanspruch, Detailverliebtheit und Angst vor Fehlern prägen diesen Antreiber. <strong>Stärke:</strong> Sorgfalt, Gründlichkeit und hohe Standards. <strong>Risiko:</strong> Perfektionismus kann blockieren, viel Zeit kosten und unter Druck zu Erschöpfung führen."
+  },
+  {
+    name: "Mach schnell",
+    fragen: [3,12,14,19,21,27,32,39,42,48],
+    erklaerung: "Ungeduld, Tempo und starkes Effizienzdenken kennzeichnen diesen Antreiber. <strong>Stärke:</strong> Hohe Produktivität und rasche Umsetzungsfähigkeit. <strong>Risiko:</strong> Flüchtigkeitsfehler, Stress und fehlende Tiefe bei komplexen Themen."
+  },
+  {
+    name: "Streng dich an",
+    fragen: [4,6,10,18,25,29,34,37,44,50],
+    erklaerung: "Die Überzeugung, dass Erfolg nur durch harte Arbeit und Anstrengung kommt. <strong>Stärke:</strong> Ausdauer, Belastbarkeit und hohe Arbeitsmoral. <strong>Risiko:</strong> Erschöpfung, Schwierigkeit loszulassen und das Gefühl, nie genug getan zu haben."
+  },
+  {
+    name: "Mach es allen recht",
+    fragen: [2,7,15,17,28,30,35,36,45,46],
+    erklaerung: "Hohe Empathie, Anpassungsbereitschaft und ein starkes Harmoniebedürfnis. <strong>Stärke:</strong> Teamfähigkeit, Einfühlungsvermögen und soziale Kompetenz. <strong>Risiko:</strong> Eigene Bedürfnisse werden vernachlässigt, Konflikte werden vermieden statt gelöst."
+  },
+  {
+    name: "Sei stark",
+    fragen: [5,9,16,20,22,26,31,40,41,49],
+    erklaerung: "Unabhängigkeit, Kontrolle und das Bedürfnis, nach außen hin Stärke zu zeigen. <strong>Stärke:</strong> Zuverlässigkeit, Selbstständigkeit und Beständigkeit. <strong>Risiko:</strong> Isolation, Schwierigkeit Hilfe anzunehmen und emotionale Verschlossenheit."
+  }
+];
+
+let answers = new Array(50).fill(null);
+let current = 0;
+
+function save() {
+  try {
+    localStorage.setItem('antreiber_v2_answers', JSON.stringify(answers));
+    localStorage.setItem('antreiber_v2_current', String(current));
+  } catch(e) {}
+}
+
+function load() {
+  try {
+    const a = localStorage.getItem('antreiber_v2_answers');
+    const c = localStorage.getItem('antreiber_v2_current');
+    if (a) { answers = JSON.parse(a); current = parseInt(c) || 0; return true; }
+  } catch(e) {}
+  return false;
+}
+
+function clearData() {
+  try {
+    localStorage.removeItem('antreiber_v2_answers');
+    localStorage.removeItem('antreiber_v2_current');
+  } catch(e) {}
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+window.addEventListener('DOMContentLoaded', function() {
+  const hasSaved = load();
+  const filled = answers.filter(a => a !== null).length;
+  if (hasSaved && filled > 0) {
+    const ra = document.getElementById('resume-area');
+    ra.innerHTML = `
+      <div class="resume-banner">
+        <strong>Gespeicherter Stand gefunden</strong>
+        <p>Du hast ${filled} von 50 Fragen beantwortet.</p>
+        <div class="resume-row">
+          <button class="btn-outline" onclick="resumeTest()">Weitermachen</button>
+          <button class="btn-danger" onclick="startFresh()">Neu starten</button>
+        </div>
+      </div>`;
+    document.getElementById('start-btn').style.display = 'none';
+  }
+});
+
+function startFresh() {
+  answers = new Array(50).fill(null);
+  current = 0;
+  clearData();
+  showQuestion();
+}
+
+function resumeTest() {
+  const firstUnanswered = answers.findIndex(a => a === null);
+  current = firstUnanswered >= 0 ? firstUnanswered : 49;
+  showQuestion();
+}
+
+function showQuestion() {
+  showScreen('question');
+  const pct = Math.round((current / 50) * 100);
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-pct').textContent = pct + '%';
+  document.getElementById('progress-label').textContent = 'Frage ' + (current + 1) + ' von 50';
+  document.getElementById('q-meta').textContent = 'Aussage ' + (current + 1);
+  document.getElementById('q-text').textContent = QUESTIONS[current];
+
+  const grid = document.getElementById('scale-grid');
+  grid.innerHTML = '';
+  for (let i = 1; i <= 5; i++) {
+    const b = document.createElement('button');
+    b.className = 'scale-btn' + (answers[current] === i ? ' selected' : '');
+    b.textContent = i;
+    const val = i;
+    b.addEventListener('click', () => selectAnswer(val));
+    grid.appendChild(b);
+  }
+
+  const backBtn = document.getElementById('back-btn');
+  backBtn.disabled = current === 0;
+  const nextBtn = document.getElementById('next-btn');
+  if (current === 49) {
+    nextBtn.textContent = 'Auswerten →';
+    nextBtn.style.display = '';
+  } else {
+    nextBtn.style.display = 'none';
+  }
+}
+
+function selectAnswer(v) {
+  answers[current] = v;
+  document.querySelectorAll('.scale-btn').forEach((b, i) => {
+    b.classList.toggle('selected', i + 1 === v);
+  });
+  save();
+  setTimeout(() => {
+    if (current === 49) { showResults(); return; }
+    current++;
+    save();
+    showQuestion();
+  }, 300);
+}
+
+function goBack() {
+  if (current > 0) { current--; save(); showQuestion(); }
+}
+
+function goNext() {
+  if (answers[current] === null) {
+    showToast('Bitte wähle einen Wert aus.');
+    return;
+  }
+  if (current === 49) { showResults(); return; }
+  current++;
+  save();
+  showQuestion();
+}
+
+
+function showResults() {
+  showScreen('results');
+  const container = document.getElementById('results-cards');
+  container.innerHTML = '';
+
+  ANTREIBER.forEach((a, idx) => {
+    const total = a.fragen.reduce((s, q) => s + (answers[q - 1] || 0), 0);
+    const pct = Math.min(100, Math.round((total / 50) * 100));
+    let cls = 'green', badge = 'förderlich';
+    if (total >= 40) { cls = 'red'; badge = 'gesundheitsgefährdend'; }
+    else if (total >= 30) { cls = 'orange'; badge = 'Leistungsbeeinträchtigung möglich'; }
+
+    const card = document.createElement('div');
+    card.className = 'antreiber-card';
+    card.innerHTML = `
+      <div class="a-header">
+        <div>
+          <div class="a-name">${a.name}</div>
+          <span class="a-badge badge-${cls}">${badge}</span>
+        </div>
+        <div class="a-score score-${cls}">${total}</div>
+      </div>
+      <div class="bar-track">
+        <div class="bar-fill bar-${cls}" style="width:0%" id="bar-${idx}"></div>
+      </div>
+      <button class="explain-btn" onclick="toggleExplain(${idx})" aria-expanded="false" id="explain-btn-${idx}">
+        <span>Erklärung anzeigen</span>
+        <i class="chevron-icon" id="chev-${idx}">▾</i>
+      </button>
+      <div class="explain-body" id="explain-${idx}">${a.erklaerung}</div>
+    `;
+    container.appendChild(card);
+
+    setTimeout(() => {
+      const bar = document.getElementById('bar-' + idx);
+      if (bar) bar.style.width = pct + '%';
+    }, 100 + idx * 80);
+  });
+}
+
+function toggleExplain(idx) {
+  const body = document.getElementById('explain-' + idx);
+  const chev = document.getElementById('chev-' + idx);
+  const btn = document.getElementById('explain-btn-' + idx);
+  const isOpen = body.classList.toggle('open');
+  chev.classList.toggle('open', isOpen);
+  const span = btn.querySelector('span');
+  span.textContent = isOpen ? 'Erklärung verbergen' : 'Erklärung anzeigen';
+  btn.setAttribute('aria-expanded', isOpen);
+}
+
+function toggleDropdown() {
+  const body = document.getElementById('scale-body');
+  const chev = document.getElementById('scale-chevron');
+  const isOpen = body.classList.toggle('open');
+  chev.classList.toggle('open', isOpen);
+}
+
+function confirmReset() {
+  if (confirm('Wirklich alle Antworten löschen und neu beginnen?')) {
+    clearData();
+    answers = new Array(50).fill(null);
+    current = 0;
+    showScreen('welcome');
+    document.getElementById('resume-area').innerHTML = '';
+    document.getElementById('start-btn').style.display = '';
+    showToast('Test zurückgesetzt.');
+  }
+}
+</script>
+</body>
+</html>
